@@ -58,19 +58,22 @@ npm run preview
 
 ```
 phishhunter-lite/
+├── api/
+│   └── analyze.js              # Vercel Serverless Function (API 키 보호)
 ├── src/
 │   ├── components/
 │   │   ├── ResultCard.jsx      # 분석 결과 카드 컴포넌트
 │   │   └── ResultCard.css
 │   ├── utils/
 │   │   ├── urlExtractor.js     # URL 추출 유틸리티
-│   │   └── phishAnalyzer.js    # GPT API 호출 및 분석
+│   │   └── phishAnalyzer.js    # Vercel Function 호출
 │   ├── App.jsx                 # 메인 앱 컴포넌트
 │   ├── App.css
 │   ├── main.jsx                # 진입점
 │   └── index.css               # 전역 스타일
 ├── index.html
 ├── vite.config.js
+├── vercel.json                 # Vercel 배포 설정
 ├── package.json
 └── README.md
 ```
@@ -85,11 +88,22 @@ phishhunter-lite/
    - 🟠 **Medium**: 주황색 (40-69점)
    - 🟢 **Low**: 초록색 (0-39점)
 
-## 보안 주의사항
+## 보안
 
-- API 키는 절대 공개 저장소에 커밋하지 마세요.
-- `.env` 파일은 `.gitignore`에 포함되어 있습니다.
-- 프로덕션 환경에서는 서버 사이드에서 API 키를 관리하는 것을 권장합니다.
+### API 키 보호
+이 프로젝트는 **Vercel Serverless Function**을 사용하여 API 키를 보호합니다:
+- ✅ API 키는 서버 사이드에서만 사용됩니다
+- ✅ 클라이언트 코드에 API 키가 노출되지 않습니다
+- ✅ Vercel에 배포 시 `OPENAI_API_KEY` 환경 변수를 설정하세요
+
+### 로컬 개발
+로컬에서 개발할 때는 Vercel CLI를 사용하여 Serverless Function을 테스트할 수 있습니다:
+```bash
+npm install -g vercel
+vercel dev
+```
+
+또는 Vercel에 배포하여 테스트하세요.
 
 ## 라이선스
 

@@ -21,14 +21,16 @@ Vercel이 자동으로 Vite 프로젝트를 감지하므로 기본 설정을 사
 - **Install Command**: `npm install` (자동 감지)
 
 ### 4단계: 환경 변수 설정
-**중요**: OpenAI API 키를 환경 변수로 설정해야 합니다.
+**중요**: OpenAI API 키를 서버 사이드 환경 변수로 설정해야 합니다.
 
 1. 프로젝트 설정 화면에서 **"Environment Variables"** 섹션으로 이동
 2. 다음 환경 변수 추가:
-   - **Name**: `VITE_OPENAI_API_KEY`
+   - **Name**: `OPENAI_API_KEY` (⚠️ `VITE_` 접두사 없이!)
    - **Value**: 실제 OpenAI API 키 입력
    - **Environment**: Production, Preview, Development 모두 선택
 3. **"Save"** 클릭
+
+**보안 참고**: API 키는 Vercel Serverless Function에서만 사용되므로 클라이언트에 노출되지 않습니다.
 
 ### 5단계: 배포
 1. **"Deploy"** 버튼 클릭
@@ -53,7 +55,7 @@ vercel
 
 첫 배포 시:
 - 프로젝트 설정 질문에 답변
-- 환경 변수 설정: `vercel env add VITE_OPENAI_API_KEY`
+- 환경 변수 설정: `vercel env add OPENAI_API_KEY` (⚠️ `VITE_` 접두사 없이!)
 
 ### 4단계: 프로덕션 배포
 ```bash
@@ -64,8 +66,10 @@ vercel --prod
 
 ### 환경 변수 추가
 ```bash
-vercel env add VITE_OPENAI_API_KEY
+vercel env add OPENAI_API_KEY
 ```
+
+**중요**: 환경 변수 이름은 `OPENAI_API_KEY`입니다. `VITE_` 접두사를 사용하지 않습니다. 이는 서버 사이드에서만 사용되는 환경 변수이기 때문입니다.
 
 ### 환경 변수 확인
 ```bash
