@@ -32,27 +32,42 @@ export default async function handler(req, res) {
 
   // OPTIONS 요청 처리 (CORS preflight)
   if (req.method === 'OPTIONS') {
-    return res.status(200).end();
+    res.status(200).end();
+    return;
   }
 
   // POST 요청만 허용
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+    res.status(405).json({ error: 'Method not allowed' });
+    return;
   }
 
   try {
-    const { text, urls } = req.body;
+    // req.body가 이미 파싱되어 있지만, 안전하게 처리
+    let body = req.body;
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body);
+      } catch (e) {
+        res.status(400).json({ error: 'Invalid JSON in request body' });
+        return;
+      }
+    }
+
+    const { text, urls } = body;
 
     // 입력 검증
     if (!text || typeof text !== 'string') {
-      return res.status(400).json({ error: '메시지 텍스트가 필요합니다.' });
+      res.status(400).json({ error: '메시지 텍스트가 필요합니다.' });
+      return;
     }
 
     // API 키 확인
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
       console.error('OpenAI API 키가 설정되지 않았습니다.');
-      return res.status(500).json({ error: '서버 설정 오류: API 키가 설정되지 않았습니다.' });
+      res.status(500).json({ error: '서버 설정 오류: API 키가 설정되지 않았습니다.' });
+      return;
     }
 
     // 사용자 프롬프트 생성
@@ -86,20 +101,29 @@ ${urls && urls.length > 0 ? `포함된 URL:\n${urls.map((url, idx) => `${idx + 1
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       console.error('OpenAI API 오류:', errorData);
-      return res.status(response.status).json({ 
+      res.status(response.status || 500).json({ 
         error: errorData.error?.message || `API 오류: ${response.status}` 
       });
+      return;
     }
 
     const data = await response.json();
     const content = data.choices[0]?.message?.content;
     
     if (!content) {
-      return res.status(500).json({ error: 'API 응답에 내용이 없습니다.' });
+      res.status(500).json({ error: 'API 응답에 내용이 없습니다.' });
+      return;
     }
 
     // JSON 파싱
-    const result = JSON.parse(content);
+    let result;
+    try {
+      result = JSON.parse(content);
+    } catch (parseError) {
+      console.error('JSON 파싱 오류:', parseError);
+      res.status(500).json({ error: '응답 파싱 중 오류가 발생했습니다.' });
+      return;
+    }
     
     // 결과 검증 및 기본값 설정
     const analysisResult = {
@@ -110,10 +134,10 @@ ${urls && urls.length > 0 ? `포함된 URL:\n${urls.map((url, idx) => `${idx + 1
       detectedPatterns: result.detectedPatterns || []
     };
 
-    return res.status(200).json(analysisResult);
+    res.status(200).json(analysisResult);
   } catch (error) {
     console.error('분석 오류:', error);
-    return res.status(500).json({ 
+    res.status(500).json({ 
       error: error.message || '분석 중 오류가 발생했습니다.' 
     });
   }
